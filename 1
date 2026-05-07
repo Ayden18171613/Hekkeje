@@ -1,0 +1,56 @@
+// Simple "CT Scan" Logic Game
+type ScanResult = "Normal" | "Anomaly Found";
+
+interface PatientScan {
+    id: number;
+    grid: string[][];
+    hasAnomaly: boolean;
+}
+
+class DiagnosticGame {
+    private score: number = 0;
+
+    constructor(public playerName: string) {
+        console.log(`Welcome, Dr. ${playerName}. Initializing CT Suite...`);
+    }
+
+    // Creates a 4x4 grid. Occasionally hides an 'X' (the anomaly).
+    generateScan(id: number): PatientScan {
+        const size = 4;
+        const grid: string[][] = Array(size).fill(null).map(() => Array(size).fill("░"));
+        const hasAnomaly = Math.random() > 0.5;
+
+        if (hasAnomaly) {
+            const row = Math.floor(Math.random() * size);
+            const col = Math.floor(Math.random() * size);
+            grid[row][col] = "X"; 
+        }
+
+        return { id, grid, hasAnomaly };
+    }
+
+    displayScan(scan: PatientScan): void {
+        console.log(`\n--- Viewing Patient #${scan.id} ---`);
+        scan.grid.forEach(row => console.log(row.join(" ")));
+        console.log("------------------------------");
+    }
+
+    submitDiagnosis(scan: PatientScan, playerFoundAnomaly: boolean): void {
+        if (playerFoundAnomaly === scan.hasAnomaly) {
+            this.score++;
+            console.log("✅ Correct! Accuracy increasing.");
+        } else {
+            console.log("❌ Diagnostic Error. Scan misread.");
+        }
+        console.log(`Total Successful Diagnoses: ${this.score}`);
+    }
+}
+
+// --- Start Game ---
+const game = new DiagnosticGame("Alpha");
+const patientData = game.generateScan(702);
+
+game.displayScan(patientData);
+
+// To "play", you would call this based on what you see in the console:
+// game.submitDiagnosis(patientData, true); 
